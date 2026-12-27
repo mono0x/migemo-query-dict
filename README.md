@@ -6,7 +6,7 @@ UniDic、Mozc、SudachiDict から `migemo-compact-dict` 形式の辞書を作�
 
 ## 辞書を作る
 
-1. このリポジトリと同じ親ディレクトリに [migemo-query](https://github.com/mono0x/migemo-query/tree/ca5729743a45424bc48bc1213c1a998361b85b1f) を置きます。`crates/migemo-query-builder` と `crates/migemo-query` が必要です。
+1. このリポジトリと同じ親ディレクトリに [migemo-query](https://github.com/mono0x/migemo-query/tree/55676cfbe25b6a63c2454d4c57a24db77a1e4e42) を置きます。`crates/migemo-query-builder` と `crates/migemo-query` が必要です。
 2. Rust 1.88 以降、Cargo、curl、unzip、shasum が使える環境で `./build.sh` を実行します。
 3. 検索には `dist/migemo-compact-dict` を使います。再配布する場合は出典とライセンスを含む `dist/` 一式を配布してください。
 

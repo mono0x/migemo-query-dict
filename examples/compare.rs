@@ -220,16 +220,7 @@ fn dictionaries(
     let mut empty = Vec::new();
     migemo_query_builder::write_dictionary(&mut empty, std::iter::empty::<(&str, &str)>())?;
     measure("empty", empty, false)?;
-    let mut latest = fs::read("data/bench/latest")?;
-    let count_offset = latest.len() - (223_732 + 1) * 4;
-    assert_eq!(
-        latest[count_offset..count_offset + 4],
-        223_732u32.to_be_bytes()
-    );
-    assert!(latest.ends_with(&[0; 4]));
-    latest.truncate(latest.len() - 4);
-    latest[count_offset..count_offset + 4].copy_from_slice(&223_731u32.to_be_bytes());
-    measure("latest-trimmed", latest, false)?;
+    measure("latest", fs::read("data/bench/latest")?, false)?;
     measure("yet", fs::read("data/bench/yet")?, false)?;
     let dist = build(
         migemo_query_dict::MAX_UNIDIC_COST,
