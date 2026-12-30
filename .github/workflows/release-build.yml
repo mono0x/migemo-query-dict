@@ -1,0 +1,54 @@
+name: Release build
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # actions/attest signs the provenance with OIDC
+      attestations: write # actions/attest stores the attestation
+    env:
+      MISE_DISABLE_TOOLS: hk
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.2.0
+        with:
+          version: 2026.10.17
+          cache: false
+      - name: Build dictionary
+        run: ./build.sh
+      - name: Create release archive
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          mkdir release
+          archive="migemo-query-dict_${RELEASE_TAG#v}.tar.gz"
+          (cd dist && tar -czf "../release/$archive" -- *)
+          (cd release && sha256sum "$archive" > checksums.txt)
+      - uses: actions/attest@v4.2.2
+        with:
+          subject-checksums: release/checksums.txt
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-${{ inputs.tag }}
+          path: release/*
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7

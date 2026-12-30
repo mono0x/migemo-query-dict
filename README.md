@@ -4,6 +4,11 @@ UniDic、Mozc、SudachiDict から `migemo-compact-dict` 形式の辞書を作�
 既存の Migemo 辞書は使いません。UniDic 2.1.2 は BSD を選択しています。
 各素材の出典と利用条件は [SOURCES.md](SOURCES.md) にまとめています。
 
+## 辞書をダウンロードする
+
+生成済みの辞書は [Releases](https://github.com/mono0x/migemo-query-dict/releases) で公開しています。
+`migemo-query-dict_<version>.tar.gz` に、辞書 `migemo-compact-dict` と出典、各素材のライセンスが入っています。
+
 ## 辞書を作る
 
 1. Rust 1.88 以降、Cargo、curl、unzip、shasum が使える環境で `./build.sh` を実行します。
@@ -31,6 +36,10 @@ UniDic の原語には英語以外も含まれます。たとえば `email` に�
 `./build.sh` の後に `./compare.sh` を実行すると、配布版、コスト上限を変えた候補、公開辞書2種を同じ条件で測定し、結果を CSV で標準出力に書き出します。比較には gzip も必要です。
 `./compare.sh --typing` では、入力を 1 打鍵ずつ伸ばしたときの絞り込みやすさと、漢字を含む語の先頭に限った読みの一致率を測定します。
 [測定結果と条件](BENCHMARK.md) に候補の選び方をまとめました。
+
+## リリース
+
+手順は [docs/releasing.md](docs/releasing.md) にまとめています。
 
 ## ライセンス
 
