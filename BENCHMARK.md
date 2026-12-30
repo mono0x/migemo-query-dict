@@ -110,6 +110,6 @@
 候補は `data/bench/8500-5000.dict` などに保存します。比較用の外部辞書とコーパスは配布辞書の生成には使いません。
 
 - [migemo-compact-dict-latest v0.2](https://github.com/oguna/migemo-compact-dict-latest/releases/tag/v0.2) は配布ファイル（2,106,004 バイト）をそのまま使いました。`migemo-query` が読み込み時に長音符を復元するため、`ko-hi-` で「珈琲」に一致しました。
-- [yet-another-migemo-dict v0.6](https://github.com/oguna/yet-another-migemo-dict/releases/tag/v0.6) は ZIP 内の辞書をそのまま使いました。圧縮サイズは全辞書で `gzip -nc6` に統一しました。
-- macOS arm64、Rust 1.100.1、[migemo-query 55676cf](https://github.com/mono0x/migemo-query/tree/55676cfbe25b6a63c2454d4c57a24db77a1e4e42) の release ビルドで SIMD を有効にしました。各処理を一度実行した後、12 ms 以上繰り返した平均時間を 7 回測り、中央値を取りました。
+- [yet-another-migemo-dict v0.6](https://github.com/oguna/yet-another-migemo-dict/releases/tag/v0.6) は ZIP 内の辞書をそのまま使いました。圧縮サイズは全辞書で macOS 標準の `gzip -nc6` に統一しました。
+- macOS arm64、Rust 1.100.1、[migemo-query 55676cf](https://github.com/mono0x/migemo-query/tree/55676cfbe25b6a63c2454d4c57a24db77a1e4e42) の release ビルドで SIMD を有効にしました。各処理を一度実行した後、12 ms 以上繰り返した平均時間を 7 回測り、中央値を取りました。自作辞書の時間は、SudachiDict から英字とカタカナの 120 組を追加する前の測定値です。
 - 読み込みにはメモリ上のバイト列からの辞書構築と破棄を含みます。短い入力と長い入力はそれぞれ 8 例で `query` を測りました。本文走査は展開済みの 16 例で 543 文（62,803 バイト）を `find_iter` で最後まで検索した時間です。

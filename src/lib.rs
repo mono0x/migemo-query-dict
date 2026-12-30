@@ -143,7 +143,7 @@ fn sudachi(input: impl Read, entries: &mut Entries) -> Result<()> {
         let key = [&row[0], &row[3], &row[4], &row[5]].map(str::to_owned);
         let variants = groups.entry(key).or_insert_with(Variants::default);
         let word = &row[8];
-        if &row[6] == "1" && &row[2] != "1" && is_english(word) {
+        if &row[2] != "1" && is_english(word) {
             variants.spellings.push(word.to_ascii_lowercase());
         } else if is_katakana(word) {
             variants.kana.push(word.to_owned());
@@ -287,6 +287,25 @@ mod tests {
             &mut entries,
         )?;
         assert_eq!(entries, [("こーひー".into(), "珈琲".into())]);
+        Ok(())
+    }
+
+    #[test]
+    fn pairs_english_spellings_regardless_of_variant_type() -> Result<()> {
+        let input = "1,1,0,1,0,0,0,(),Firefox,,
+1,1,0,1,0,0,2,(),ファイアフォックス,,
+2,1,0,1,0,0,0,(),コーヒー,,
+2,1,0,1,0,0,2,(),coffee,,
+2,1,0,1,0,0,3,(),cofee,,";
+        let mut entries = Vec::new();
+        sudachi(input.as_bytes(), &mut entries)?;
+        assert_eq!(
+            entries,
+            [
+                ("firefox".into(), "ファイアフォックス".into()),
+                ("coffee".into(), "コーヒー".into())
+            ]
+        );
         Ok(())
     }
 
