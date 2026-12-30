@@ -1,0 +1,88 @@
+name: Release
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    name: prepare
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    if: ${{ github.ref == 'refs/heads/main' }}
+    permissions:
+      actions: read # check the CI run of the release commit
+      contents: read
+    outputs:
+      tag: ${{ steps.prepare.outputs.tag }}
+      push: ${{ steps.prepare.outputs.push }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare release
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          date=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --jq '.created_at | fromdateiso8601 + 32400 | strftime("%Y%m%d")')
+          version="0.$date.$GITHUB_RUN_NUMBER"
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-parse "$tag^{commit}")" = "$GITHUB_SHA"
+            git merge-base --is-ancestor "$tag" origin/main
+            exit 0
+          fi
+          if test "$(git rev-parse HEAD)" != "$GITHUB_SHA"; then
+            echo 'main has advanced; start a new release workflow' >&2
+            exit 1
+          fi
+          conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main&event=push&per_page=1" \
+            --jq '.workflow_runs[0].conclusion')
+          if test "$conclusion" != success; then
+            echo 'The latest push CI run for this commit must succeed first' >&2
+            exit 1
+          fi
+          echo 'push=true' >> "$GITHUB_OUTPUT"
+
+  push:
+    name: push
+    needs: prepare
+    if: ${{ needs.prepare.outputs.push == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Create release App token
+        id: app-token
+        uses: actions/create-github-app-token@v3.3.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Push release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          git tag "$RELEASE_TAG" "$GITHUB_SHA"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push origin "refs/tags/$RELEASE_TAG"
