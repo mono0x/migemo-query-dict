@@ -44,6 +44,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 [[package]]
 name = "migemo-query"
 version = "0.1.0"
+source = "git+https://github.com/mono0x/migemo-query?rev=55676cfbe25b6a63c2454d4c57a24db77a1e4e42#55676cfbe25b6a63c2454d4c57a24db77a1e4e42"
 dependencies = [
  "fearless_simd",
 ]
@@ -51,6 +52,7 @@ dependencies = [
 [[package]]
 name = "migemo-query-builder"
 version = "0.1.0"
+source = "git+https://github.com/mono0x/migemo-query?rev=55676cfbe25b6a63c2454d4c57a24db77a1e4e42#55676cfbe25b6a63c2454d4c57a24db77a1e4e42"
 
 [[package]]
 name = "migemo-query-dict"
