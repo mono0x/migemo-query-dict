@@ -28,9 +28,9 @@ jobs:
         with:
           ref: refs/tags/${{ inputs.tag }}
           persist-credentials: false
-      - uses: jdx/mise-action@v5.2.0
+      - uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.10.17
+          version: 2026.12.16
           cache: false
       - name: Build dictionary
         run: ./build.sh
